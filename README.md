@@ -80,7 +80,7 @@ Attributes:
 ---
 
 ## ERD
-[BookNest Library Lending ERD](https://drawsql.app/teams/programming-hero-12/diagrams/booknest-library-lending)
+[EventHive ERD](https://drawsql.app/teams/pratush-barua/diagrams/l2-assignment-3)
 
 ---
 
