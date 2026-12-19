@@ -13,7 +13,7 @@ By the end of this assignment, you should be able to model relationships in an e
 |---|---|
 | ERD | [EventHive ERD](https://drawsql.app/teams/pratush-barua/diagrams/l2-assignment-3) |
 | SQL queries | queries.md |
-| Viva video |  |
+| Viva video | [Video Link](https://drive.google.com/drive/folders/1emqWtEtYa6ecUCnyrTR16gQYpo7yjOKn?usp=sharing) |
 
 ---
 
@@ -154,7 +154,7 @@ Used `WHERE`, `GROUP BY`, `HAVING`, `COUNT`, and `SUM`.
 
 
 ## Viva Video
-Your video submission link (Google Drive link or YouTube video link: unlisted or public. Make sure the link is publicly accessible, then paste it here)
+[Video submission link](https://drive.google.com/drive/folders/1emqWtEtYa6ecUCnyrTR16gQYpo7yjOKn?usp=sharing) (Google Drive link)
 
 ## Conclusion
 EventHive shows how a simple event management can be modelled with three related tables and queried with joins, existence checks, filters and grouped reports.
