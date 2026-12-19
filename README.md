@@ -9,6 +9,12 @@ Create a fresh PostgreSQL database using the requirements below. No backend or d
 
 By the end of this assignment, you should be able to model relationships in an entity relationship diagram (ERD), write four SQL reports, and explain how your design affects the results.
 
+| Title | Links |
+|---|---|
+| ERD | [EventHive ERD](https://drawsql.app/teams/pratush-barua/diagrams/l2-assignment-3) |
+| SQL queries | queries.md |
+| Viva video |  |
+
 ---
 
 ## Design Considerations
@@ -100,65 +106,55 @@ All three tables have a primary key named `id` and automatically populated `crea
 
 All four queries are written in the queries.sql file, in order, and each one is labelled with a comment.
 
+
+### Query 1 · Booking history
 ---
 
-### Query 1: INNER JOIN
-Requirement:  
-Show every loan with the member's name and the book's title, oldest loan first.
+Return the booking ID, attendee’s name, event ID, event title, ticket quantity, original booking total, and status for every booking. Include cancelled bookings and order by booking ID from lowest to highest.
 
-Explanation:  
-The loans table is joined to members through member_id and to books through book_id, both with INNER JOIN.  
-Every loan has a valid member and a valid book because of the foreign keys, so no loan is lost.  
-Returned and still-borrowed loans both appear, and ORDER BY loan ID gives the required order.
+**Required columns:** `booking_id`, `attendee_name`, `event_id`, `event_title`, `tickets_booked`, `total_price`, `status`
 
+Used `INNER JOIN` across all three tables.
+
+
+### Query 2 · Events with no booking history
 ---
 
-### Query 2: NOT EXISTS
-Requirement:  
-Find books that have never been borrowed.
+Find events that have never received a booking. An event with only cancelled bookings still has booking history. Return the event ID, title, and category in ascending event ID order.
 
-Explanation:  
-For each book, the inner SELECT looks for any row in loans that points to it.  
-NOT EXISTS keeps the book only when that search finds nothing.  
-A book whose only loan was already returned still has history, so it is not listed.
+**Required columns:** `event_id`, `title`, `category`
 
+Used `NOT EXISTS`.
+
+### Query 3 · Available tech events
 ---
 
-### Query 3: WHERE
-Requirement:  
-List programming books published in 2020 or later that still have a free copy.
+Find events in the `tech` category that have at least one available seat and start **on or after 1 February 2027 at 09:00 in Dhaka** (`2027-02-01 09:00:00+06`). Use this fixed cutoff even if you run the query on another day. Return the event ID, title, available seats, and price. Sort by start time, then event ID, both ascending.
 
-Explanation:  
-Three conditions are joined with AND: the category is programming, the published year is 2020 or later (2020 itself is included), and available_copies is above zero.  
-A new book with no free copy is filtered out.  
-The result is sorted by published year, then by book ID.
+**Required columns:** `event_id`, `title`, `available_seats`, `price`
 
+Used `WHERE`, `AND`, and `ORDER BY`.
+
+### Query 4 · Ticket sales and revenue
 ---
 
-### Query 4: GROUP BY and HAVING
-Requirement:  
-Find books returned more than twice and show how many returned loans each has and the fees earned from them.
+Report only events with **more than two confirmed bookings**. For each qualifying event, show its ID, title, number of confirmed bookings, total tickets sold, and revenue from confirmed bookings. Keep events with the same title separate. Show the highest revenue first. If two events have the same revenue, show the smaller event ID first.
 
-Explanation:  
-WHERE removes loans that are still out before the grouping happens, because WHERE filters rows.  
-GROUP BY book ID makes one group per book, which keeps two books with the same title separate.  
-HAVING then removes groups with two or fewer returned loans, because HAVING filters groups after COUNT and SUM are calculated.  
-The result is sorted by fees earned (highest first), then by book ID.
+**Required columns:** `event_id`, `title`, `confirmed_bookings`, `tickets_sold`, `revenue`
 
----
+Used `WHERE`, `GROUP BY`, `HAVING`, `COUNT`, and `SUM`.
+
+
 
 ## Key Features
 - Clean three-table design with proper keys and constraints
 - Fee snapshot stored at borrowing time
 - Use of INNER JOIN, NOT EXISTS, WHERE, GROUP BY, HAVING, COUNT and SUM
-- Queries tested in PostgreSQL against a small sample dataset (5 members, 7 books, 15 loans)
+- Queries tested in PostgreSQL against a small sample dataset (5 users, 7 events, 15 bookings)
 
----
 
 ## Viva Video
 Your video submission link (Google Drive link or YouTube video link: unlisted or public. Make sure the link is publicly accessible, then paste it here)
 
----
-
 ## Conclusion
-BookNest shows how a simple library can be modelled with three related tables and queried with joins, existence checks, filters and grouped reports.
+EventHive shows how a simple event management can be modelled with three related tables and queried with joins, existence checks, filters and grouped reports.
