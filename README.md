@@ -12,7 +12,7 @@ By the end of this assignment, you should be able to model relationships in an e
 | Title | Links |
 |---|---|
 | ERD | [EventHive ERD](https://drawsql.app/teams/pratush-barua/diagrams/l2-assignment-3) |
-| SQL queries | queries.md |
+| SQL queries | queries.sql |
 | Viva video | [Video Link](https://drive.google.com/drive/folders/1emqWtEtYa6ecUCnyrTR16gQYpo7yjOKn?usp=sharing) |
 
 ---
