@@ -1,6 +1,6 @@
 # EventHive — Database Design & SQL Queries
 
-> **Demo submission.** This shows the shape of a complete submission. It uses a different topic (a library) from your assignment (EventHive), so do not copy its tables or queries. Build your own for EventHive.
+> This shows the shape of a complete submission. It uses a different topic (a library) from your assignment (EventHive), so do not copy its tables or queries. Build your own for EventHive.
 
 ## Project Overview
 An EventHive organizer wants to know which events have never received a booking and how much each popular event has earned. One booking can cover several tickets, and a cancellation releases seats. Your reports need to account for both rules.
@@ -25,57 +25,69 @@ By the end of this assignment, you should be able to model relationships in an e
 
 ## Database Tables
 
-### Members Table
-Stores the people who use the library.
+### Users
 
-Attributes:
-- id (Primary Key, auto-generated)
-- name (required)
-- email (Unique, required)
-- password (required, hashed)
-- role (member or librarian, default member)
-- created_at, updated_at
+Each account has an
+- `id` (serial, primary key)
+- `name` (varchar, not null)
+- `email` (unique, not null)
+- `password` (hashed, varchar, not null)
+- `role` (`attendee` (default) or `organizer`)
+- `created_at` (timestamp)
+- `updated_at` (timestamp)
+
+### Events
+
+Each event has an
+- `id` (serial, primary key)
+- `title` (varchar, not null)
+- `description` (text, not null)
+- `category` (varchar, not null)
+- `date` (timestamp, not null)
+- `location` (varchar, not null)
+- `total_seats` (number, greater than or equal 0)
+- `available_seats` (number, greater than or equal 0)
+- `price` (number, greater than or equal 0)
+- `organizer_id` (serial, foreign key)
+- `created_at` (timestamp)
+- `updated_at` (timestamp)
 
 ---
+- Each event belongs to one organizer. Different events can share a title.
 
-### Books Table
-Stores the books the library owns.
+- Capacity must be positive. An event starts with all seats available.
+- Available seats must stay between zero and capacity, inclusive.
+- The price can be zero but cannot be negative. Store monetary amounts with two decimal places.
 
-Attributes:
-- id (Primary Key, auto-generated)
-- title (required, not unique because two editions can share a title)
-- author (required)
-- category (required)
-- published_year (between 1900 and 2100)
-- total_copies (greater than 0)
-- available_copies (between 0 and total_copies)
-- daily_fee (0 or more, two decimal places)
-- created_at, updated_at
+### Bookings
 
----
+Each booking has an
+- `id` (serial, primary key)
+- `event_id` (serial, foreign key)
+- `attendee_id` (serial, foreign key)
+- `tickets_booked` (number, greater than or equal 0)
+- `total_price` (number, greater than or equal 0)
+- `status` (`confirmed` or `cancelled`)
+- `created_at` (timestamp)
+- `updated_at` (timestamp)
 
-### Loans Table
-Stores every time a member borrows a book. It links members and books.
+- A booking reserves at least one ticket for one user at one event. A user can book the same event more than once.
+- A booking starts as `confirmed` and can change to `cancelled`. These are the only two statuses.
+- A confirmed booking reduces availability by the number of tickets booked. Reject a booking if there are too few seats.
+- Cancelling a booking restores its seats and keeps the record in the booking history. Exclude cancelled bookings from ticket sales and revenue.
+- The booking total equals the number of tickets multiplied by the ticket price **at the time of booking**. Later price changes leave earlier totals unchanged.
 
-Attributes:
-- id (Primary Key, auto-generated)
-- book_id (Foreign Key referencing Books)
-- member_id (Foreign Key referencing Members)
-- borrowed_on
-- due_on (must be later than borrowed_on)
-- status (borrowed or returned, default borrowed)
-- total_fee (0 or more, fixed at borrowing time)
-- created_at, updated_at
+All three tables have a primary key named `id` and automatically populated `created_at` and `updated_at` timestamps. All listed fields are required. Refresh `updated_at` whenever a row changes.
 
 ---
 
 ## Table Relationships
 
-| Relationship | Forward | Reverse | Meaning |
+| Relationship | Forward | Reverse | How to read it |
 |---|:---:|:---:|---|
-| Member → Loans | 1:N | N:1 | A member can have zero or more loans. Each loan belongs to one member. |
-| Book → Loans | 1:N | N:1 | A book can appear in zero or more loans. Each loan is for one book. |
-| Members ↔ Books | M:N | M:N | A member can borrow many books and a book can be borrowed by many members. The loans table sits in the middle and holds the extra data such as dates, status and fee. |
+| User organizes events | 1:N | N:1 | An organizer can run zero or more events. Each event has one organizer. |
+| User makes bookings | 1:N | N:1 | A user can make zero or more bookings. Each booking belongs to one user. |
+| Event receives bookings | 1:N | N:1 | An event can have zero or more bookings. Each booking is for one event. |
 
 ---
 
